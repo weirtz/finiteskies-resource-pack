@@ -39,11 +39,13 @@ if (-not $DryRun) {
     if ($LASTEXITCODE -eq 0) { throw "Release $Tag already exists. Pick a new version number." }
 }
 
-# 1. Stamp the version and build the zip.
-$metaPath = Join-Path $Pack 'pack.mcmeta'
-$meta = Get-Content $metaPath -Raw | ConvertFrom-Json
-$meta.pack.description = "FiniteSkies Server Resources v$Version"
-$meta | ConvertTo-Json -Depth 20 | Set-Content $metaPath -Encoding utf8NoBOM
+# 1. Stamp the version (not in a dry run, so it changes no files) and build the zip.
+if (-not $DryRun) {
+    $metaPath = Join-Path $Pack 'pack.mcmeta'
+    $meta = Get-Content $metaPath -Raw | ConvertFrom-Json
+    $meta.pack.description = "FiniteSkies Server Resources v$Version"
+    $meta | ConvertTo-Json -Depth 20 | Set-Content $metaPath -Encoding utf8NoBOM
+}
 
 New-Item -ItemType Directory -Force $Dist | Out-Null
 $zip = Join-Path $Dist $Asset
